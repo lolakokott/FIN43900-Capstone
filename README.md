@@ -94,3 +94,61 @@ The optimized portfolio meets the mandate under historical estimates, but alloca
 - [Locked Changed-Input Record](docs/locked-changed-input.md)
 
 The decision is conditional on continued mandate compliance, reliable data, and an agreed tolerance for allocation changes. The project is an educational demonstration, not investment advice.
+
+## MP Materials corporate liquidity
+
+Run the FY2026–FY2030 classroom forecast from the repository root.
+
+```python
+from corporate.liquidity import analyze_liquidity
+
+base = analyze_liquidity()
+stress = analyze_liquidity(
+    ndpr_price_per_kg=45,
+    gross_margin=0.121,
+    capex={2026: 600},
+    fy2030_borrowing=0,
+    revolver_availability=100,
+)
+```
+
+NdPr price (USD/kg), pre-DD&A gross margin (a fraction from 0 to 1),
+and capex accept either a scalar for all years or a dictionary of fiscal-year
+overrides. Unspecified years use the Project 1 assumptions. capex is a nonnegative
+spending amount, and 0 is valid for a zero-spending scenario. The FY2030 borrowing
+input is incremental term borrowing in that year. Revolver availability is a
+constant ceiling on total outstanding revolver borrowings across the forecast.
+Cash and financing amounts are in USD millions.
+
+**Sourced historical inputs.** The FY2025 Form 10-K reports $1,166.011 million in
+cash and cash equivalents and $664.275 million in short-term investments,
+combined by Project 1 into $1,830.286 million of opening liquidity. The filing
+also reports zero revolver borrowings and $235 million of remaining borrowing
+capacity at December 31, 2025, under a $275 million facility that matures on
+August 25, 2030. [MP Materials FY2025 Form 10-K, consolidated balance sheets and Note 10](https://www.sec.gov/Archives/edgar/data/1801368/000180136826000008/mp-20251231.htm)
+
+**Classroom assumptions.** Project 1 uses $60/kg for NdPr, forecast NdPr volume
+of 2,500–4,500 metric tons, separate other-product revenue, a 14.1% pre-DD&A
+gross margin proxy, and capex of $550 million in FY2026 and $206.897 million
+annually thereafter. Its default FY2030 term borrowing of $300 million is
+hypothetical. The $25 million cash floor is a classroom buffer. Keeping the
+historical $235 million capacity available through FY2030 is a scenario
+assumption. The annual model uses opening-balance interest, assumes debt
+maturities are refinanced, and omits intrayear liquidity, revolver maturity and
+covenant mechanics, and government price-support cash flows. Revenue follows
+modeled volume times realization price plus other-product revenue.
+
+The report returns opening and closing modeled cash and short-term investments,
+cash before new financing and before revolver activity, financing required at
+each of those stages to reach the cash floor, and actual modeled term borrowing
+and net revolver activity. Negative net revolver draws are repayments. The
+post-financing shortfall is measured at each fiscal year-end, with a numerical
+tolerance for rounding. A negative closing balance represents an unfunded cash
+deficit and carries into the next year's calculation. The summary reports the
+largest annual shortfall and the first breach year, or `None` when the cash
+floor holds throughout. The module calls the imported Project 1 projection
+directly and uses its signed cash flows without any valuation calculations.
+
+```bash
+python -m unittest test_corporate_liquidity
+```

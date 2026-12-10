@@ -1,0 +1,200 @@
+Transcript - Video 1
+
+00:00:03
+
+Hi, my name is Lola Kokott and this is my capstone project for AI and finance.
+
+00:00:08
+
+Throughout this project, I use both ChatGPT and Codex to assist with programming, financial
+analysis, troubleshooting, and validation.
+
+00:00:15
+
+I also use Gemini AI for an alternative financial perspective to compare to ChatGPT and Purdue
+Gen.
+
+00:00:22
+
+AI Studio as an integrated evidence reviewer.
+
+00:00:26
+
+The analysis and final decisions are my own, and this application was developed for educational
+purposes and does not constitute investment advice.
+
+00:00:34
+
+So the purpose of my capstone project was to bring together the skills that I have learned this
+semester.
+
+00:00:39
+
+The first project that I did this semester, I developed a corporate finance application analyzing
+MP materials, which is a rare earth materials company.
+
+00:00:47
+
+And then for my second project, I developed an investment management application focused on
+portfolio optimization.
+
+00:00:53
+
+And my biggest challenge in this capstone was going to be figuring out how to integrate those
+two projects in a meaningful way.
+
+00:00:59
+
+And I decided to approach this from the perspective of having a hypothetical university
+endowment considering both an ETF portfolio and a direct investment in MP Materials.
+
+00:01:09
+
+And this allowed me to use my corporate liquidity analysis to determine whether MP Materials
+was eligible for further investment consideration.
+
+00:01:20
+
+Given some of the challenges that I encountered in my previous projects, I wanted to be
+particularly thorough with my AI validation.
+
+00:01:27
+
+I started by having Codex audit both of my repositories, and that helped me identify which
+components were reusable and which ones needed significant improvements.
+
+00:01:36
+
+And before making any major changes, I reproduced my original financial results.
+
+00:01:41
+
+I actually ran into a big issue pretty early with my version of Python, and once I resolved that, I
+was able to run 21 of my original portfolio tests successfully.
+
+00:01:51
+
+I continued testing as I added new functionality to the application, and by the end of the project, I
+ultimately had 42 automated tests that passed.
+
+00:01:59
+
+However, I've come to realize that just because these tests passed and the application run
+successfully doesn't necessarily mean that the financial conclusions are accurate and correct.
+
+00:02:09
+
+So one of the most interesting parts of the studio or of the project was incorporating GenAI
+Studio.
+
+00:02:15
+
+And rather than having AI make investment recommendations, I wanted to identify potential
+weaknesses in my financial analysis.
+
+00:02:23
+
+So initially, several responses were rejected because they didn't meet evidence requirements.
+
+00:02:28
+
+And even some of the ones that passed contained major financial errors.
+
+00:02:33
+
+So for example, one response suggested that MP materials didn't require additional borrowing.
+
+00:02:38
+
+In reality, my model assumed $300 million in additional term borrowing in 2030.
+
+00:02:43
+
+Another response suggested that my portfolio stress test reduced volatility when they actually
+increased it.
+
+00:02:48
+
+So what I found interesting was that AI could cite accurate numbers and still come to an
+incorrect conclusion, which is the importance of having a financial audit by a human.
+
+00:03:00
+
+And that is why I added in my Streamlit application a human confirmation requirement.
+
+00:03:06
+
+So at the bottom, you can't see it right now, but there will be a confirm, qualify, or reject the AI's
+review.
+
+00:03:13
+
+And then in a box, you can type up why, why not.
+
+00:03:18
+
+And I ultimately chose to qualify the review in my final project.
+
+00:03:22
+
+So although the response typically passed the automated validation, there were financial
+limitations that needed to be addressed.
+
+00:03:31
+
+And then here I have my independent AI comparison.
+
+00:03:36
+
+I presented ChatGPT and Gemini with identical financial information to see how the
+recommendations would differ.
+
+00:03:42
+
+They looked similar in terms of risk, but they didn't necessarily reach the same conclusion.
+
+00:03:48
+
+ChatGPT supported advancing the ETF portfolio committee review and Gemini took a much
+more conservative approach.
+
+00:03:54
+
+Additionally, Gemini suggested that historical inputs invalidate my financial results, which I
+personally disagreed with.
+
+00:04:01
+
+While financial data has its limitations, I don't think it necessarily makes the conclusions invalid
+themselves.
+
+00:04:08
+
+So ultimately, I decided to distinguish between advancing a portfolio for committee
+consideration and actually authorizing an investment.
+
+00:04:16
+
+So throughout this course, my perspective on AI has definitely changed.
+
+00:04:21
+
+I don't think that this project
+
+00:04:23
+
+I do think that this project reinforced that AI can be an extremely powerful tool, but its
+effectiveness depends heavily on the user's existing knowledge.
+
+00:04:31
+
+Without an understanding of these financial concepts, I wouldn't have recognized the errors that
+AI was producing.
+
+00:04:38 
+
+And as a finance student that was approaching graduation, I found this particularly valuable, giving the increasing use of AI within the financial industry and all industries for that matter. 
+
+00:04:47 
+
+So ultimately I think AI can improve the efficiency of financial analysis, but the responsibility of making financial decisions should remain in the hands of the analyst or the financial master. 

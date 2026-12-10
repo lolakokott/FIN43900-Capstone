@@ -1,0 +1,223 @@
+Transcript - video 2
+
+00:00:02 
+
+Hi, my name is Lola Kokott and this is the technical overview of my AI and finance capstone project or my video 2. 
+
+00:00:10 
+
+I use ChatGPT and Codex to assist with programming, troubleshooting, financial analysis and validation. 
+
+00:00:15 
+
+And then I also use Gemini as a side-by-side for an independent financial perspective and Purdue Gen. 
+
+00:00:21 
+
+AI Studio as an integrated evidence reviewer. 
+
+00:00:24 
+
+The analysis and financial decisions are my own. 
+
+00:00:26 
+
+This application was developed strictly for educational purposes and does not and should not be taken as investment advice. 
+
+00:00:35 
+
+So my application is primarily built around 4 components. 
+
+00:00:39 
+
+The first one is my corporate liquidity model, which comes from project one. 
+
+00:00:43 
+
+The second is my portfolio optimization model, which comes from project 2. 
+
+00:00:47 
+
+Then my integrated decision framework is #3 and #4 is my generative AI reviewer. 
+
+00:00:53 
+
+When I was building these, I wanted to keep these components particularly separate so that I could troubleshoot them independently before integrating them together. 
+
+00:01:00 
+
+They come together in our streamlit interface, which is this application right here. 
+
+00:01:06 
+
+But before we get to that point, I want to break it down. 
+
+00:01:09 
+
+So starting here, this is my corporate component and this is where I reuse several of my project one calculations. 
+
+00:01:16 
+
+However, my project one had a lot of flaws with it. 
+
+00:01:18 
+
+So rather than focusing on the valuation of MP materials, I decided to focus on projected liquidity. 
+
+00:01:25 
+
+This model evaluates the company's cash position through 2030, accounts for operating cash flows, capital expenditures, borrowing, and available revolving credit. 
+
+00:01:35 
+
+I also chose to incorporate an illustrative government price support scenario to evaluate how these receipts could affect liquidity. 
+
+00:01:41 
+
+And the most important output of this component is the maximum cash floor shortfall, cash flow shortfall. 
+
+00:01:50 
+
+This value is then passed into my investment decisions framework to determine whether MP Materials is eligible for further consideration. 
+
+00:01:57 
+
+And moving on, this is my project 2 component, my investment management. 
+
+00:02:02 
+
+And this model uses historical monthly adjusted prices, which then calculates historical returns, volatility, and covariance between the assets. 
+
+00:02:11 
+
+The optimizer evaluates different portfolio weights in five percentage point increments, and then the objective is to identify the lowest volatility portfolio that satisfies the financial constraints that I've given. 
+
+00:02:22 
+
+For my capstone specifically, I also incorporated annual costs and an estimation buffer, which essentially, although my underlying net return objective is 7%, the portfolio must achieve an estimated net return of at least 7.5% to pass the buffered requirement. 
+
+00:02:38 
+
+A limitation of these calculations that I should note is that they rely on historical data rather than forward-looking return estimates. 
+
+00:02:47 
+
+So next, I'm going to show you this file, which is particularly important because it connects the two financial components. 
+
+00:02:53 
+
+If the selected corporate scenario produces a funding shortfall, MP materials becomes ineligible for further investment consideration. 
+
+00:03:01 
+
+However, passing the liquidity requirement does not automatically result in an investment recommendation. 
+
+00:03:06 
+
+I mentioned this earlier in project one. 
+
+00:03:09 
+
+I wanted to maintain that distinction because corporate liquidity alone is not enough to determine whether a company is an attractive investment. 
+
+00:03:16 
+
+So next I'm going to show you this file which contains my generative AI review. 
+
+00:03:23 
+
+The calculated financial results are passed into the Purdue AI reviewer and that evaluates potential contradictions, unsupported evidence, 
+
+00:03:30 
+
+and financial limitations. 
+
+00:03:33 
+
+And then the application checks whether the AI response follows the required structure and whether its cited values match the calculated evidence. 
+
+00:03:39 
+
+So if the response is invalid, it cannot support system approval. 
+
+00:03:43 
+
+And even if it does pass validation, the analyst must still evaluate its financial conclusions. 
+
+00:03:49 
+
+So here's my Streamlit application that I mentioned before. 
+
+00:03:52 
+
+To demonstrate how these components interact, I'm going to change the governing corporate scenario. 
+
+00:03:57 
+
+And under my base scenario, which is project one base, 
+
+00:04:00 
+
+MP material satisfies the minimum cash requirement. 
+
+00:04:02 
+
+It says right here. 
+
+00:04:05 
+
+As a result, it is eligible for further due diligence, although my recommendation is still to keep it off an investment agenda. 
+
+00:04:11 
+
+Now, if we change this to downside without price support, the projected funding shortfall increases to approximately $324 million. 
+
+00:04:22 
+
+And as you can see, MP is now blocked from further investment consideration. 
+
+00:04:28 
+
+However, the recommendation for the ETF portfolio remains unchanged. 
+
+00:04:32 
+
+So this demonstrates that my corporate analysis has a direct impact on investment eligibility rather than simply being another set of financial results being displayed in the application. 
+
+00:04:44 
+
+So to reproduce my application, a user can clone 
+
+00:04:49 
+
+my repository, create a Python environment, and install the dependencies listed in my requirements file here. 
+
+00:04:55 
+
+They can run the automated test and launch the Streamlit application doing the commands down here. 
+
+00:05:00 
+
+And throughout development, I continued testing the application as I added new functionality and ended with a cold run test from a stranger who had not used any of it before. 
+
+00:05:10 
+
+So while I'm satisfied with the functionality of my application, there are definitely still some limitations that I think are important to acknowledge. 
+
+00:05:17 
+
+The portfolio relies on historical return estimates. 
+
+00:05:21 
+
+The corporate model relies on uncertain financing assumptions. 
+
+00:05:24 
+
+And additionally, automated AI validation cannot guarantee that every financial interpretation is accurate. 
+
+00:05:30 
+
+And for these reasons, I consider my application a useful decision support tool for educational purposes, but I'm not sure if it's a system that's ready to independently authorize investments. 
+
+ 

@@ -1,0 +1,207 @@
+Transcript - Video 3
+
+00:00:02 
+
+Hi, my name is Lola Kokott, and today I'll be presenting my financial recommendations to a hypothetical university endowment investment committee. 
+
+00:00:09 
+
+Throughout my project, I used ChatGPT and Codex to assist with programming, troubleshooting, financial analysis, and validation, and I also used Gemini as a side-by-side alternative financial perspective, and lastly, Purdue Gen. 
+
+00:00:21 
+
+AI Studio as an evidence reviewer. 
+
+00:00:24 
+
+The analysis and financial decisions are entirely my own, 
+
+00:00:27 
+
+The application was developed strictly for educational purposes and does not constitute investment advice. 
+
+00:00:32 
+
+So my recommendation here is to advance the ETF portfolio to committee review while keeping empty materials off the investment agenda. 
+
+00:00:39 
+
+Although the portfolio satisfies the modeled requirements, I would not recommend immediate capital deployment and I'll walk through the financial reasoning behind why I said those decisions. 
+
+00:00:49 
+
+For my project, I approached the analysis from the perspective of a hypothetical university endowment. 
+
+00:00:55 
+
+I established a 7% annual net return objective based on an assumed spending rate of 4% and inflation of 3%. 
+
+00:01:03 
+
+I also established a minimum treasury bill allocation of 10% to account for liquidity needs. 
+
+00:01:09 
+
+In addition, I incorporated annual cost of 25 basis points and an estimation buffer of 50 basis points. 
+
+00:01:16 
+
+As a result, the portfolio needs an estimated net return of at least 7.5% to satisfy the buffered requirement. 
+
+00:01:24 
+
+My investment universe consists of four ETFs, as you can see here, and under my baseline assumptions, the optimized portfolio allocates 15% to VT, 60% to BIL, and 25% to QQQ and nothing to IEF. 
+
+00:01:37 
+
+This portfolio generates an estimated annual net return of 7.61% and annualized volatility of 7.32%. 
+
+00:01:44 
+
+And as you can see, neither of my benchmark portfolios satisfied the buffer return requirement. 
+
+00:01:50 
+
+While my optimized portfolio does satisfy that requirement, I found it particularly concerning that it only exceeds the hurdle by approximately 11 basis points. 
+
+00:01:58 
+
+Given the uncertainty around historical return estimates, I wouldn't necessarily consider that a comfortable margin. 
+
+00:02:06 
+
+To gain a better understanding of the portfolio's risk, I tested changes in volatility correlation and expected returns. 
+
+00:02:12 
+
+And under the combined volatility and correlation stress, portfolio volatility increases to approximately 9.28%. 
+
+00:02:20 
+
+However, what I found more concerning was the portfolio's sensitivity to changes in expected returns. 
+
+00:02:25 
+
+When I reduced QQQ's expected annual return by 5 percentage points, the original portfolio's net return falls to 6.36%. 
+
+00:02:33 
+
+This falls both below my original return objective and my buffered requirement. 
+
+00:02:37 
+
+And although reoptimization restores feasibility, it requires A substantial change in the portfolio's allocation. 
+
+00:02:44 
+
+So I also want to test how sensitive my results are to the historical estimation window. 
+
+00:02:50 
+
+So I'm going to switch that to the recent 36 months. 
+
+00:02:54 
+
+And that increases the BIL allocation from 60 to 80% and decreases the QQQ allocation from 25 to 5%. 
+
+00:03:01 
+
+And these results are exactly why I recommend further committee consideration rather than just immediate implementation. 
+
+00:03:08 
+
+So we'll reset this back. 
+
+00:03:12 
+
+And moving on to 
+
+00:03:15 
+
+I focus primarily on the company's projected liquidity through 2030, and although the base scenario satisfies my minimum cash requirement of $25 million, it relies on $300 million in assumed additional borrowing and approximately $55 million in revolving credit. 
+
+00:03:30 
+
+I found this particularly concerning because the availability of this financing has not been established. 
+
+00:03:36 
+
+And then here we have our corporate scenarios. 
+
+00:03:38 
+
+And under the downside scenario without government price support, the company faces a funding shortfall of approximately $324 million. 
+
+00:03:45 
+
+And even after incorporating model government support, there is still a funding shortfall of approximately $146 million. 
+
+00:03:52 
+
+So while the government support improves the company's projected liquidity, it does not eliminate the entire underlying financial risk. 
+
+00:04:00 
+
+So swap this here. 
+
+00:04:02 
+
+And as you can see, the funding shortfall makes MP materials ineligible for further investment consideration. 
+
+00:04:08 
+
+So my recommendation is to therefore keep MP off the agenda. 
+
+00:04:13 
+
+Even if these liquidity concerns were resolved, I would still want to conduct a separate valuation before recommending a direct investment. 
+
+00:04:20 
+
+In addition to my financial recommendation, I also evaluate whether the system itself was ready to support investment decisions. 
+
+00:04:29 
+
+During my final lab test, the AI reviewer passed automated validation. 
+
+00:04:33 
+
+However, I still chose to qualify its findings because it understated some of the financial risks. 
+
+00:04:39 
+
+The system received qualified readiness rather than unconditional approval, and my formal recommendation is to revise the system before using it for institutional investment decisions. 
+
+00:04:49 
+
+The portfolio model relies on historical data, and the corporate model relies on uncertain financing assumptions and older financial balances. 
+
+00:04:57 
+
+And while I believe this application is useful for educational purposes, these limitations prevent it from being an actual capital deployment. 
+
+00:05:05 
+
+So going forward, I would recommend reviewing the ETF portfolio quarterly. 
+
+00:05:09 
+
+I would also recommend regressing the allocation if any individual ETF weight changes by 10 percentage points or more. 
+
+00:05:16 
+
+And before considering MP materials, I would want to verify its current liquidity positions, financing arrangements, and ability to withstand downside conditions. 
+
+00:05:25 
+
+And ultimately, I'm just asking that the committee advance the ETF portfolio for consideration of a monitored pilot without authorizing immediate capital deployment. 
+
+00:05:34 
+
+I recommend keeping empty materials off the investment agenda and making further revisions to the analytical system before using it for an institutional use. 
+
+00:05:42 
+
+Thank you. 
+
+ 

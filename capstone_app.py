@@ -1,11 +1,15 @@
 """Streamlit entry point for the integrated FIN43900 capstone."""
 
+from hashlib import sha256
 from pathlib import Path
 
 import pandas as pd
 import streamlit as st
 
-from capstone import BASE, committee_decision, corporate_scenarios, portfolio_analysis
+from capstone import (
+    ALLOCATION_REVIEW_THRESHOLD, BASE, QQQ_RETURN_CUT,
+    committee_decision, corporate_scenarios, portfolio_analysis,
+)
 from committee_review import (
     RejectedCompletion, ReviewError, evidence_snapshot, request_review, review_id, review_prompt,
     system_readiness, validate_review,
@@ -140,11 +144,13 @@ def main():
     st.set_page_config(page_title="FIN43900 Investment Committee", layout="wide")
     st.title("Institutional investment committee")
     st.write(
-        "A hypothetical university endowment committee reviews a diversified four-ETF core "
-        "and a potential MP Materials satellite investment. The MP funding gate covers FY2026–FY2030."
+        "Frozen classroom analysis for a hypothetical university endowment. ETF prices end in "
+        "September 2026. The FY2026–FY2030 MP Materials forecast starts from December 31, 2025 "
+        "balances and excludes later reported results."
     )
     try:
-        monthly = load_monthly_returns(PRICES.read_text(encoding="utf-8"))
+        price_data = PRICES.read_bytes()
+        monthly = load_monthly_returns(price_data.decode("utf-8"))
         scenarios = corporate_scenarios()
     except (OSError, ValueError) as error:
         st.error(f"Capstone inputs unavailable. {error}")
@@ -155,8 +161,8 @@ def main():
         scenario = st.selectbox("Corporate scenario governing MP eligibility", list(scenarios))
         request_mp = st.checkbox("Request MP satellite investment")
         window = st.selectbox("ETF estimation window", ("Full history", "Last 36 months"))
-        cost = st.number_input("Annual portfolio cost (bps)", min_value=0, value=25)
-        buffer = st.number_input("Forward-looking net return buffer (bps)", min_value=0, value=50)
+        cost = st.number_input("Incremental annual portfolio cost (bps)", min_value=0, value=25)
+        buffer = st.number_input("Estimation buffer above net objective (bps)", min_value=0, value=50)
         minimum_bil = st.number_input(
             "Minimum BIL allocation (%)", 0, 100, int(MINIMUM_BIL * 100)
         )
@@ -186,6 +192,12 @@ def main():
         "monthly_observations": len(monthly),
         "first_return_month": monthly.index[0].strftime("%Y-%m"),
         "last_return_month": monthly.index[-1].strftime("%Y-%m"),
+        "price_csv_sha256": sha256(price_data).hexdigest(),
+        "input_vintages": "Frozen Yahoo Finance adjusted-price extract through September 2026. "
+        "Original download response and exact retrieval time are unavailable. MP opening balances "
+        "are from December 31, 2025. Later corporate results are excluded.",
+        "annual_spending_rate": 0.04,
+        "annual_inflation_assumption": 0.03,
         "annual_cost_bps": cost,
         "return_buffer_bps": buffer,
         "net_return_hurdle": TARGET_RETURN + buffer / 10_000,
@@ -195,6 +207,12 @@ def main():
         "correlation_blend": corr / 100,
         "return_method": "Annualized historical arithmetic mean of monthly adjusted-price returns.",
         "stress_scope": "Volatility and correlation shocks hold expected returns fixed.",
+        "qqq_annual_return_cut": QQQ_RETURN_CUT,
+        "allocation_review_threshold": ALLOCATION_REVIEW_THRESHOLD,
+        "review_frequency": "Quarterly and after material input changes.",
+        "revolver_maturity": "August 25, 2030. Year-end availability assumes continued financing.",
+        "term_refinancing": "Existing term maturities are assumed rolled over with no net principal "
+        "repayment. Incremental base-case borrowing is hypothetical.",
         "support_treatment": "Same-year support receipts. Quarterly settlement, upside sharing "
         "and incremental tax effects are omitted.",
         "liquidity_scope": "Year-end cash floors and modeled financing capacity; no intrayear test.",
@@ -205,6 +223,20 @@ def main():
     st.write(f"**MP eligibility · {eligibility}**")
     st.write(decision["mp_action"])
     st.caption(f"{scenario} governs the MP decision. Maximum cash-floor shortfall is ${shortfall:,.2f} million.")
+    base_final = scenarios[BASE]["annual"][-1]
+    st.write(
+        f"The base case reaches the ${base_final['cash_floor']:,.0f} million classroom cash floor "
+        f"in FY2030 using ${base_final['new_term_borrowing']:,.0f} million in assumed incremental "
+        f"term borrowing and a ${base_final['net_revolver_draw']:,.2f} million revolver draw. "
+        "It assumes existing term debt rolls over. The disclosed revolver matures August 25, "
+        "2030, before fiscal year-end."
+    )
+    st.write(
+        "Before advancing MP beyond the classroom funding screen, verify current balances, "
+        "debt rollover and replacement or extended revolving capacity, covenant headroom, "
+        "and intrayear cash needs. Verify support eligibility and collection timing if the "
+        "case relies on those receipts."
+    )
 
     st.header("MP Materials liquidity through FY2030")
     st.caption("Cash and financing figures are in USD millions. Negative net revolver draws are repayments.")
@@ -244,16 +276,58 @@ def main():
         f"through {monthly.index[-1]:%b %Y}. MP remains outside the core."
     )
     st.write(
+        "The hypothetical endowment uses 4% annual spending and 3% inflation to set an "
+        "approximate 7% nominal net return objective. The default 10% BIL reserve provides "
+        "a source of near-term spending liquidity. VT supplies global equity exposure, "
+        "QQQ tilts toward Nasdaq-100 companies that can overlap with VT, and IEF adds "
+        "intermediate Treasury duration."
+    )
+    st.write(
         f"Long-only VT, BIL, QQQ, and IEF weights total 100% with at least {minimum_bil}% BIL. "
         f"The minimum modeled net annual return is {TARGET_RETURN + buffer / 10_000:.2%}, "
         f"including a {buffer} bps buffer above the {TARGET_RETURN:.0%} objective. "
-        f"Net return deducts {cost} bps in annual costs. The optimizer minimizes annualized "
+        f"Net return deducts {cost} bps in incremental annual costs. The optimizer minimizes annualized "
         f"volatility on a {1 / GRID_UNITS:.0%} weight grid."
     )
     st.dataframe(pd.DataFrame([
         *(portfolio_row(label, result) for label, result in portfolio["benchmarks"].items()),
         portfolio_row("Lowest-volatility feasible mix", portfolio["optimized"]),
     ]), hide_index=True)
+
+    st.header("Illustrative QQQ return downside")
+    downside = portfolio["return_downside"]
+    st.caption(
+        f"QQQ's annual return assumption falls by {QQQ_RETURN_CUT * 100:g} percentage points, "
+        f"from {downside['historical_qqq_return']:.2%} to {downside['stressed_qqq_return']:.2%}. "
+        "The other return assumptions, covariance, costs, buffer, and reserve floor stay fixed."
+    )
+    fixed, reoptimized = downside["fixed"], downside["optimized"]
+    st.dataframe(pd.DataFrame([
+        portfolio_row("Original core at fixed weights", fixed)
+        if fixed is not None else {
+            "Portfolio": "Original core at fixed weights", "Mandate": "No feasible original core"
+        },
+        portfolio_row("Reoptimized under QQQ downside", reoptimized),
+    ]), hide_index=True)
+    if fixed is not None and reoptimized is not None:
+        changes = [abs(new - old) for new, old in zip(reoptimized["weights"], fixed["weights"])]
+        largest_change = max(changes)
+        tickers = ", ".join(
+            ticker for ticker, change in zip(TICKERS, changes)
+            if abs(change - largest_change) < 1e-9
+        )
+        st.write(
+            f"Largest absolute change from the original core is "
+            f"{largest_change * 100:g} percentage points ({tickers})."
+        )
+        if largest_change + 1e-9 >= ALLOCATION_REVIEW_THRESHOLD:
+            st.info("Allocation-change review threshold reached.")
+    st.write(
+        "Review quarterly and after material input changes. Bring any ETF weight change of "
+        f"{ALLOCATION_REVIEW_THRESHOLD * 100:g} percentage points or more versus the pilot "
+        "reference to committee review. Escalate a return-objective or reserve breach immediately "
+        "and defer implementation when the agreed downside has no feasible allocation."
+    )
     st.header("ETF risk stresses")
     st.caption(
         f"The volatility stress multiplies each ETF's annualized volatility by {vol:g}. "

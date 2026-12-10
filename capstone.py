@@ -10,6 +10,7 @@ from project2_portfolio import (
     MINIMUM_BIL,
     POLICY_WEIGHTS,
     TARGET_RETURN,
+    TICKERS,
     estimate_inputs,
     evaluate_portfolio,
     find_lowest_risk_mix,
@@ -19,6 +20,8 @@ from project2_portfolio import (
 BASE = "Project 1 base"
 DOWNSIDE = "Downside without price support"
 SUPPORTED = "Downside with price support"
+QQQ_RETURN_CUT = 0.05
+ALLOCATION_REVIEW_THRESHOLD = 0.10
 
 
 def corporate_scenarios():
@@ -86,7 +89,24 @@ def portfolio_analysis(
             ),
             "optimized": find_lowest_risk_mix(returns, stressed_covariance, **mandate),
         }
-    return {"benchmarks": benchmarks, "optimized": optimized, "stresses": stresses}
+    downside_returns = returns.copy()
+    qqq_index = TICKERS.index("QQQ")
+    downside_returns[qqq_index] -= QQQ_RETURN_CUT
+    return_downside = {
+        "historical_qqq_return": float(returns[qqq_index]),
+        "stressed_qqq_return": float(downside_returns[qqq_index]),
+        "fixed": (
+            evaluate_portfolio(optimized["weights"], downside_returns, covariance, **mandate)
+            if optimized is not None else None
+        ),
+        "optimized": find_lowest_risk_mix(downside_returns, covariance, **mandate),
+    }
+    return {
+        "benchmarks": benchmarks,
+        "optimized": optimized,
+        "stresses": stresses,
+        "return_downside": return_downside,
+    }
 
 
 def committee_decision(maximum_cash_floor_shortfall, *, request_mp, core_feasible):

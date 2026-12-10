@@ -88,6 +88,23 @@ class CapstoneTests(unittest.TestCase):
             [item.value for item in app.markdown],
         )
 
+    def test_qqq_return_downside_applies_same_mandate_and_covariance(self):
+        core = self.portfolio["optimized"]
+        downside = self.portfolio["return_downside"]
+        fixed = downside["fixed"]
+        reoptimized = downside["optimized"]
+        self.assertAlmostEqual(
+            downside["historical_qqq_return"] - downside["stressed_qqq_return"], 0.05
+        )
+        self.assertEqual(fixed["weights"], core["weights"])
+        self.assertEqual(fixed["volatility"], core["volatility"])
+        self.assertAlmostEqual(fixed["net_return"], 0.0636188787)
+        self.assertTrue(fixed["failures"])
+        self.assertEqual(reoptimized["weights"], (0.60, 0.40, 0.0, 0.0))
+        self.assertAlmostEqual(reoptimized["net_return"], 0.0784310369)
+        self.assertFalse(reoptimized["failures"])
+        self.assertIsNone(self.analyze(buffer_bps=10_000)["return_downside"]["fixed"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -75,12 +75,19 @@ def evidence_snapshot(scenarios, portfolio, decision, assumptions):
             **result,
             "annual": {row["year"]: row for row in result["annual"]},
         })
+    downside = portfolio["return_downside"]
     index("portfolio", {
         "benchmarks": {label: allocation(result) for label, result in portfolio["benchmarks"].items()},
         "optimized": allocation(portfolio["optimized"]),
         "stresses": {
             label: {kind: allocation(result) for kind, result in stress.items()}
             for label, stress in portfolio["stresses"].items()
+        },
+        "return_downside": {
+            "historical_qqq_return": downside["historical_qqq_return"],
+            "stressed_qqq_return": downside["stressed_qqq_return"],
+            "fixed": allocation(downside["fixed"]),
+            "optimized": allocation(downside["optimized"]),
         },
     })
     index("decision", decision)

@@ -2,7 +2,7 @@
 
 ## Pre-Execution Prediction (AI-OFF)
 
-Date and time: Dec. 10 10:38am
+Date and time: 2026-12-10 11:04:39
 
 Selected input: Minimum BIL allocation
 
@@ -18,12 +18,12 @@ Expected effect on the financial decision: Probably not because it is a smaller 
 
 ## Post-Execution Results
 
-Actual result:
+Actual result: Changing the BIL from 10% to 12% had no impact on weights, return, or volatility.
 
-Comparison with prediction:
+Comparison with prediction: My comparison that return and volatility would increase is incorrect.
 
-Explanation of differences:
+Explanation of differences: The optimized portfolio allocated 60% to BIL, so the minimum was still a constraint even with the change. The 60/40 benchmark failed the minimum liquidity requirement. 
 
-Actual effect on the financial decision:
+Actual effect on the financial decision: No change as predicted.
 
 Supporting evidence:

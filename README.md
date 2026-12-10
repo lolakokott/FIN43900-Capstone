@@ -1,10 +1,37 @@
 # FIN43900 Investment Committee Capstone
 
+**AI-use disclosure:** I used ChatGPT and Codex to assist with application
+development, debugging, financial analysis, validation and documentation. I used
+Gemini for an independent comparison of financial recommendations and Purdue
+GenAI Studio for the integrated committee evidence reviewer.
+
+**Statement of ownership:** The analysis and final financial decisions are my
+own. This system was developed for educational purposes and does not constitute
+investment advice.
+
 This frozen classroom analysis evaluates an ETF core for a hypothetical university
 endowment and screens MP Materials for a possible satellite investment. The
 analysis uses September 2026 ETF prices and FY2025 MP opening balances. It is
 for educational use. A current investment forecast would require updated data
 and assumptions.
+
+## Capstone submission
+
+- [Submission manifest](docs/submission-manifest.md)
+- [Decision memo](docs/decision-memo.md)
+- [Validation and AI-use record](docs/validation-and-ai-use.md)
+- [Executed financial output](docs/executed-output.md)
+- [Locked changed-input record](docs/locked-changed-input.md)
+- [Launch-post draft](docs/launch-post.md)
+- [Streamlit application](capstone_app.py)
+- [Purdue GenAI Studio evidence reviewer](committee_review.py#L242)
+- [Integrated financial system tests](test_capstone.py) and [AI reviewer tests](test_committee_review.py)
+
+| Video | Corrected transcript |
+| --- | --- |
+| [Video 1 — How I Built It With AI](https://youtu.be/t8fooBfWgwM) | [Video 1 transcript](docs/video-1-transcript.txt) |
+| [Video 2 — Technical Overview](https://youtu.be/FtutPsjbOZU) | [Video 2 transcript](docs/video-2-transcript.txt) |
+| [Video 3 — Investment Committee Presentation](https://youtu.be/BsX4sgMZu0w) | [Video 3 transcript](docs/video-3-transcript.txt) |
 
 ## Reproduce the capstone
 

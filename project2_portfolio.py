@@ -79,7 +79,10 @@ def validate_correlations(matrix):
     return matrix
 
 
-def mandate_failures(weights, estimated_return, *, minimum_bil=MINIMUM_BIL, annual_cost=0):
+def mandate_failures(
+    weights, estimated_return, *, minimum_bil=MINIMUM_BIL, annual_cost=0,
+    target_return=TARGET_RETURN,
+):
     if len(weights) != len(TICKERS):
         return ["Provide one weight for each of VT, BIL, QQQ, and IEF."]
     if any(not math.isfinite(weight) for weight in weights):
@@ -93,9 +96,10 @@ def mandate_failures(weights, estimated_return, *, minimum_bil=MINIMUM_BIL, annu
         failures.append(f"BIL allocation is below the {minimum_bil * 100:g}% minimum.")
     if not math.isfinite(estimated_return):
         failures.append("Estimated annual return must be finite.")
-    elif estimated_return - annual_cost < TARGET_RETURN:
+    elif estimated_return - annual_cost < target_return:
         return_label = "net annual return" if annual_cost else "annual return"
-        failures.append(f"Estimated {return_label} is below the 7% objective.")
+        objective_pct = f"{100 * target_return:.8g}%"
+        failures.append(f"Estimated {return_label} is below the {objective_pct} objective.")
     return failures
 
 
@@ -114,10 +118,14 @@ def estimate_inputs(monthly_returns):
     return returns, covariance
 
 
-def evaluate_portfolio(weights, returns, covariance, *, minimum_bil=MINIMUM_BIL, annual_cost=0):
+def evaluate_portfolio(
+    weights, returns, covariance, *, minimum_bil=MINIMUM_BIL, annual_cost=0,
+    target_return=TARGET_RETURN,
+):
     expected = math.fsum(weight * float(rate) for weight, rate in zip(weights, returns))
     failures = mandate_failures(
-        weights, expected, minimum_bil=minimum_bil, annual_cost=annual_cost
+        weights, expected, minimum_bil=minimum_bil, annual_cost=annual_cost,
+        target_return=target_return,
     )
     if len(weights) != len(TICKERS) or any(
         not math.isfinite(weight) or not 0 <= weight <= 1 for weight in weights
@@ -137,14 +145,18 @@ def evaluate_portfolio(weights, returns, covariance, *, minimum_bil=MINIMUM_BIL,
     }
 
 
-def find_lowest_risk_mix(returns, covariance, *, minimum_bil=MINIMUM_BIL, annual_cost=0):
+def find_lowest_risk_mix(
+    returns, covariance, *, minimum_bil=MINIMUM_BIL, annual_cost=0,
+    target_return=TARGET_RETURN,
+):
     best = None
     for units in product(range(GRID_UNITS + 1), repeat=len(TICKERS)):
         if sum(units) != GRID_UNITS or units[BIL_INDEX] / GRID_UNITS < minimum_bil:
             continue
         weights = tuple(unit / GRID_UNITS for unit in units)
         candidate = evaluate_portfolio(
-            weights, returns, covariance, minimum_bil=minimum_bil, annual_cost=annual_cost
+            weights, returns, covariance, minimum_bil=minimum_bil, annual_cost=annual_cost,
+            target_return=target_return,
         )
         if not candidate["failures"] and (
             best is None or candidate["volatility"] < best["volatility"]

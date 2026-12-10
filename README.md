@@ -95,6 +95,44 @@ The optimized portfolio meets the mandate under historical estimates, but alloca
 
 The decision is conditional on continued mandate compliance, reliable data, and an agreed tolerance for allocation changes. The project is an educational demonstration, not investment advice.
 
+## Integrated capstone committee app
+
+Run from the repository root with the dependencies in `requirements.txt`.
+
+```sh
+streamlit run capstone_app.py
+python -m unittest discover
+```
+
+A hypothetical university endowment committee reviews a four-ETF core and a
+potential MP Materials satellite through FY2030. The app shows the Project 1
+base, downside, and supported downside liquidity scenarios. The base governs
+the decision by default. The committee can select another governing case and
+submit a hypothetical MP request. The maximum year-end cash-floor shortfall
+after modeled financing feeds the MP funding gate. Any breach blocks an MP
+request, even when the ETF core is feasible. A zero shortfall makes MP eligible
+for further due diligence. Purchase approval would require a separate decision.
+The core decision advances a feasible mix to committee review or defers an
+infeasible mandate.
+
+The core uses Project 2's VT, BIL, QQQ, and IEF universe and preserves the
+equal-weight and custom 60/40 policy benchmarks. MP stays outside the optimizer.
+Select the full bundled price history or the last 36 monthly returns. The
+committee assumes 25 bps of annual portfolio cost and a 50 bps forward-looking
+margin of safety above its 7% net return objective by default. The buffer raises
+the hurdle applied to historical arithmetic estimates. The estimates and
+buffer are planning inputs for the hypothetical committee. The optimizer
+minimizes annualized volatility on the original 5% grid subject to long-only
+weights totaling 100%, a configurable BIL floor defaulting to 10%, and the
+buffered net return hurdle.
+
+The volatility stress scales each ETF's annualized volatility by the selected
+multiplier (1.25× by default). The correlation stress blends the historical
+correlation matrix toward an all-ones matrix (25% by default), preserving a
+positive semidefinite matrix. The combined stress applies both changes. Each
+stress compares the original optimized allocation held fixed with a new
+minimum-volatility allocation under the same return and reserve constraints.
+
 ## MP Materials corporate liquidity
 
 Run the FY2026–FY2030 classroom forecast from the repository root.
@@ -171,6 +209,9 @@ support, and other agreement-related accounting and cash flows. Revenue is
 NdPr sales volume times realized price, plus other-product revenue. The separate
 `price_support_cash_receipt` is already included in
 `cash_flow_before_new_financing` and flows through the cash and revolver balances.
+The classroom balance sheet records a matching direct increase in common equity.
+The receipt bypasses operating revenue and taxable income, so the liquidity
+benefit excludes any incremental tax expense or cash tax payments on support.
 
 The report returns opening and closing modeled cash and short-term investments,
 cash before new financing and before revolver activity, financing required at

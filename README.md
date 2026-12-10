@@ -133,6 +133,60 @@ positive semidefinite matrix. The combined stress applies both changes. Each
 stress compares the original optimized allocation held fixed with a new
 minimum-volatility allocation under the same return and reserve constraints.
 
+### Purdue GenAI Studio evidence review
+
+Create an API key in GenAI Studio under **Settings → Account → API Keys**.
+Use a model ID available to your account, as listed by the authenticated
+`GET https://genai.rcac.purdue.edu/api/models` endpoint. Set these variables
+in the environment that launches Streamlit. [.env.example](.env.example) is
+empty by design. If you keep local exports in a private `.env`, load it into
+your shell before launch. Streamlit does not load it automatically.
+[Purdue GenAI Studio API documentation](https://docs.rcac.purdue.edu/services/genai/api/)
+
+```sh
+export GENAI_API_KEY='<your Purdue API key>'
+export GENAI_MODEL='<your available model ID>'
+python -m streamlit run capstone_app.py
+```
+
+Click **Run Purdue evidence review** to send the current assumptions, corporate
+liquidity results, ETF benchmarks and stresses, and deterministic decisions
+to Purdue. The reviewer assesses contradictions, unsupported assumptions,
+corporate financing risks, and portfolio limitations. Every finding must cite
+fields from the current run. The app checks the snapshot ID, required topics,
+references, types, and exact numerical values. Quantitative claims belong in
+the citation fields. The validator checks those fields against Python outputs.
+The analyst checks whether those citations support the financial conclusions,
+including which assumptions lack support and how funding needs and assumed
+term borrowing change across FY2026–FY2030. Use **Record analyst decision** to
+confirm the review when no material limitations remain, qualify it with a
+rationale, or reject it with a rationale. The app keeps the decision in the
+current session and clears it whenever the evidence changes or a review is
+rerun or resubmitted.
+
+If Purdue returns a rejected completion, open **Latest rejected Purdue
+response** to inspect or copy its text for documentation. The panel includes
+the validation error and evidence snapshot ID. It stays available for the
+current Streamlit session, including after a successful retry, until another
+rejected completion replaces it. The display redacts the configured API key
+and limits the completion text to 30,000 characters. Request headers and the
+provider response envelope are excluded. Copy any excerpt you need before
+closing or reloading the session.
+
+If the API is unavailable, open **Manual prompt and output**, copy the prompt
+into GenAI Studio, and paste the raw JSON reply into the app. Click **Validate
+manual review**. The same checks apply, and a valid manual review can support
+qualified readiness. An unqualified system-readiness approval requires a
+validated Purdue API review with all findings marked clear, explicit analyst
+confirmation, a feasible core, and an eligible MP scenario if MP was requested.
+A blocker or analyst rejection prevents approval. A caveat or analyst
+qualification requires follow-up and caps readiness at qualified. System
+readiness covers this capstone workflow. Investment
+decisions remain governed by the deterministic committee checks above.
+
+Run the full suite with `python -m unittest discover`. The evidence-review
+tests mock the Purdue API and require no credentials.
+
 ## MP Materials corporate liquidity
 
 Run the FY2026–FY2030 classroom forecast from the repository root.

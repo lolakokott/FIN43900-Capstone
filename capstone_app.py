@@ -6,6 +6,10 @@ import pandas as pd
 import streamlit as st
 
 from capstone import BASE, committee_decision, corporate_scenarios, portfolio_analysis
+from committee_review import (
+    RejectedCompletion, ReviewError, evidence_snapshot, request_review, review_id, review_prompt,
+    system_readiness, validate_review,
+)
 from project2_portfolio import GRID_UNITS, MINIMUM_BIL, TARGET_RETURN, TICKERS, load_monthly_returns
 
 PRICES = Path(__file__).with_name("prices.csv")
@@ -34,6 +38,102 @@ def portfolio_row(label, result):
         "Volatility": f"{result['volatility']:.2%}",
         "Mandate": " ".join(result["failures"]) or "Pass",
     }
+
+
+def render_evidence_review(evidence, *, core_feasible, request_mp, mp_eligible):
+    st.header("Committee evidence review")
+    snapshot = review_id(evidence)
+    review_changed = st.session_state.get("review_snapshot") != snapshot
+    if review_changed:
+        st.session_state.review_snapshot = snapshot
+        st.session_state.review_result = (None, None, None)
+
+    if st.button("Run Purdue evidence review"):
+        review_changed = True
+        try:
+            with st.spinner("Reviewing current committee evidence…"):
+                st.session_state.review_result = (request_review(evidence), "Purdue API", None)
+        except ReviewError as error:
+            st.session_state.review_result = (None, None, str(error))
+            if isinstance(error, RejectedCompletion) and error.content is not None:
+                st.session_state.rejected_purdue_review = (snapshot, str(error), error.content)
+
+    with st.expander("Manual prompt and output"):
+        st.caption("Copy the current prompt into GenAI Studio, then paste its JSON reply below.")
+        st.code(review_prompt(evidence), language=None)
+        with st.form("manual_review"):
+            raw = st.text_area("Review JSON", key=f"review_json_{snapshot}")
+            if st.form_submit_button("Validate manual review"):
+                review_changed = True
+                try:
+                    st.session_state.review_result = (validate_review(raw, evidence), "Manual", None)
+                except ReviewError as error:
+                    st.session_state.review_result = (None, None, str(error))
+
+    review, source, error = st.session_state.review_result
+    if review_changed:
+        for key in ("analyst_review", "analyst_choice", "analyst_notes"):
+            st.session_state.pop(key, None)
+    if error:
+        st.error(error)
+    rejected = st.session_state.get("rejected_purdue_review")
+    if rejected is not None:
+        rejected_snapshot, reason, content = rejected
+        with st.expander("Latest rejected Purdue response"):
+            st.text(reason)
+            st.caption(f"Evidence snapshot · {rejected_snapshot}")
+            st.code(content, language=None)
+    if review:
+        st.caption(f"Automated evidence validation passed · {source}")
+        st.write(
+            "Automated validation checks the response structure and cited values against the "
+            "current evidence. The analyst evaluates whether the citations support the "
+            "financial conclusions and whether any material limitations remain."
+        )
+        for finding in review["findings"]:
+            topic = finding["topic"].replace("_", " ").capitalize()
+            with st.expander(f"{topic} · {finding['severity']}"):
+                st.text(finding["assessment"])
+                st.json(finding["evidence"])
+
+        st.subheader("Analyst confirmation")
+        st.write(
+            "Check which material assumptions are supported and assess funding needs and "
+            "assumed term borrowing across FY2026–FY2030. Qualify the review if material "
+            "limitations remain, or reject it if its conclusions cannot support readiness."
+        )
+        choices = {
+            "confirm": "Confirm the conclusions and attest that no material limitations remain",
+            "qualify": "Qualify the review",
+            "reject": "Reject the review",
+        }
+        with st.form("analyst_confirmation"):
+            choice = st.radio(
+                "Analyst decision", list(choices), index=None,
+                format_func=choices.__getitem__, key="analyst_choice",
+            )
+            notes = st.text_area("Rationale (required for qualification or rejection)", key="analyst_notes")
+            if st.form_submit_button("Record analyst decision"):
+                st.session_state.pop("analyst_review", None)
+                if choice is None or (choice != "confirm" and not notes.strip()):
+                    st.error("Select a decision and explain any qualification or rejection.")
+                else:
+                    st.session_state.analyst_review = (choice, notes.strip())
+        recorded = st.session_state.get("analyst_review")
+        if recorded:
+            st.caption(f"Recorded analyst decision · {choices[recorded[0]]}")
+            if recorded[1]:
+                st.text(recorded[1])
+
+    recorded = st.session_state.get("analyst_review")
+    status = system_readiness(
+        review, source, core_feasible=core_feasible, request_mp=request_mp,
+        mp_eligible=mp_eligible, analyst_decision=recorded[0] if recorded else None,
+    )
+    if status == "System readiness approved.":
+        st.success(status)
+    else:
+        st.warning(status)
 
 
 def main():
@@ -79,7 +179,27 @@ def main():
     decision = committee_decision(
         shortfall, request_mp=request_mp, core_feasible=portfolio["optimized"] is not None,
     )
-    st.header("Committee decision")
+    assumptions = {
+        "governing_scenario": scenario,
+        "mp_requested": request_mp,
+        "estimation_window": window,
+        "monthly_observations": len(monthly),
+        "first_return_month": monthly.index[0].strftime("%Y-%m"),
+        "last_return_month": monthly.index[-1].strftime("%Y-%m"),
+        "annual_cost_bps": cost,
+        "return_buffer_bps": buffer,
+        "net_return_hurdle": TARGET_RETURN + buffer / 10_000,
+        "minimum_bil_weight": minimum_bil / 100,
+        "weight_grid_step": 1 / GRID_UNITS,
+        "volatility_multiplier": vol,
+        "correlation_blend": corr / 100,
+        "return_method": "Annualized historical arithmetic mean of monthly adjusted-price returns.",
+        "stress_scope": "Volatility and correlation shocks hold expected returns fixed.",
+        "support_treatment": "Same-year support receipts. Quarterly settlement, upside sharing "
+        "and incremental tax effects are omitted.",
+        "liquidity_scope": "Year-end cash floors and modeled financing capacity; no intrayear test.",
+    }
+    st.header("Deterministic committee decision")
     st.write(decision["core_action"])
     eligibility = "Eligible for due diligence" if decision["mp_eligible"] else "Blocked by funding breach"
     st.write(f"**MP eligibility · {eligibility}**")
@@ -151,6 +271,13 @@ def main():
                 ("Fixed weights", results["fixed"]), ("Reoptimized", results["optimized"]),
             )
         ]), hide_index=True)
+
+    render_evidence_review(
+        evidence_snapshot(scenarios, portfolio, decision, assumptions),
+        core_feasible=portfolio["optimized"] is not None,
+        request_mp=request_mp,
+        mp_eligible=decision["mp_eligible"],
+    )
 
 
 if __name__ == "__main__":

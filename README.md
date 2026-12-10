@@ -110,6 +110,16 @@ stress = analyze_liquidity(
     fy2030_borrowing=0,
     revolver_availability=100,
 )
+supported_stress = analyze_liquidity(
+    ndpr_price_per_kg=45,
+    benchmark_price_per_kg=90,
+    eligible_volume_fraction=0.5,
+    support_available=True,
+    gross_margin=0.121,
+    capex={2026: 600},
+    fy2030_borrowing=0,
+    revolver_availability=100,
+)
 ```
 
 NdPr price (USD/kg), pre-DD&A gross margin (a fraction from 0 to 1),
@@ -133,10 +143,34 @@ gross margin proxy, and capex of $550 million in FY2026 and $206.897 million
 annually thereafter. Its default FY2030 term borrowing of $300 million is
 hypothetical. The $25 million cash floor is a classroom buffer. Keeping the
 historical $235 million capacity available through FY2030 is a scenario
-assumption. The annual model uses opening-balance interest, assumes debt
-maturities are refinanced, and omits intrayear liquidity, revolver maturity and
-covenant mechanics, and government price-support cash flows. Revenue follows
-modeled volume times realization price plus other-product revenue.
+assumption. The annual model uses opening-balance interest and assumes existing
+term debt maturities are fully refinanced with zero net principal repayment.
+Setting `fy2030_borrowing=0` removes the incremental borrowing while retaining
+that rollover assumption. The model omits intrayear liquidity, refinancing
+fees, repricing, and revolver maturity and covenant mechanics.
+
+**Illustrative DoW price support.** The Price Protection Agreement uses a
+$110/kg floor against the quarterly volume-weighted benchmark for designated
+NdPr, from October 1, 2025 through December 31, 2035. The agreement provides
+for quarterly payments and 30% upside sharing above the floor after the 10X
+Facility reaches full production capacity. [MP Materials FY2025 Form 10-K, Note 3](https://www.sec.gov/Archives/edgar/data/1801368/000180136826000008/mp-20251231.htm)
+
+The forecast uses `max(0, 110 - benchmark_price_per_kg) × eligible_volume_fraction
+× NdPr sales volume in metric tons / 1,000` to estimate annual cash receipts in
+USD millions. The annual benchmark and eligibility fraction accept scalars or
+fiscal-year overrides and default to $60/kg and 100% eligibility. The benchmark
+is independent of the realized commodity price. `support_available` is a
+scenario-wide switch and defaults to `False`, preserving the Project 1 baseline.
+Sales volume is an eligibility proxy for contract designations, which can also
+include stockpiled production and affiliate sales.
+
+The model assumes collection by the end of the fiscal year in which support is
+earned, before the year-end revolver calculation. It omits quarterly settlement
+lags, collection of the FY2025 support receivable, upside sharing, taxes on
+support, and other agreement-related accounting and cash flows. Revenue is
+NdPr sales volume times realized price, plus other-product revenue. The separate
+`price_support_cash_receipt` is already included in
+`cash_flow_before_new_financing` and flows through the cash and revolver balances.
 
 The report returns opening and closing modeled cash and short-term investments,
 cash before new financing and before revolver activity, financing required at

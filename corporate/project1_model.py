@@ -150,7 +150,12 @@ def project(inputs=None):
         row["other_liabilities"] = opening["other_liabilities"]
         row["preferred"] = opening["preferred"]
         row["buyback"] = assumptions["BUYBACK"]
-        row["equity"] = opening["equity"] + row["net_income"] - assumptions["BUYBACK"]
+        # The liquidity scenario treats support as a same-year cash receipt
+        # with an equity offset, outside the operating and tax calculations.
+        support_receipt = assumptions.get("PRICE_SUPPORT_CASH_RECEIPT", 0.0)
+        row["equity"] = (
+            opening["equity"] + row["net_income"] - assumptions["BUYBACK"] + support_receipt
+        )
         row["change_inventory"] = row["inventory"] - opening["inventory"]
         row["change_floor_plan"] = row["floor_plan"] - opening["floor_plan"]
         # Unlevered free cash flow to the firm (FCFF)
@@ -168,6 +173,7 @@ def project(inputs=None):
             row["net_income"] + row["depreciation"] + assumptions["IMPAIRMENT"] - capex
             - row["change_inventory"] - row["change_other_wc"]
             + row["change_floor_plan"] + row["new_debt"] - assumptions["REPAYMENT"]
+            + support_receipt
         )
         cash_before_revolver = opening["cash"] + row["fcfe"] - assumptions["BUYBACK"]
         if cash_before_revolver < assumptions["MINIMUM_CASH"]:

@@ -21,9 +21,62 @@ class LiquidityTests(unittest.TestCase):
                 self.assertAlmostEqual(closing_cash, expected_cash)
                 self.assertAlmostEqual(closing_cash, original["cash"])
                 self.assertAlmostEqual(row["revenue"], original["revenue"])
+                self.assertEqual(row["price_support_cash_receipt"], 0)
                 prior_cash = closing_cash
+        self.assertAlmostEqual(
+            report["annual"][0]["closing_cash_and_short_term_investments"], 1140.595236, places=6,
+        )
+        self.assertAlmostEqual(report["annual"][-1]["net_revolver_draw"], 55.045653)
         self.assertEqual(report["maximum_cash_floor_shortfall"], 0)
         self.assertIsNone(report["first_breach_year"])
+
+    def test_support_uses_benchmark_and_eligible_physical_volume(self):
+        assumptions = dict(
+            ndpr_price_per_kg=40,
+            benchmark_price_per_kg={2026: 80, 2027: 110, 2028: 120},
+            eligible_volume_fraction={2026: 0.5, 2029: 0},
+        )
+        supported = analyze_liquidity(**assumptions, support_available=True)["annual"]
+        unsupported = analyze_liquidity(**assumptions, support_available=False)["annual"]
+
+        self.assertEqual(
+            [row["price_support_cash_receipt"] for row in supported],
+            [37.5, 0, 0, 0, 225],
+        )
+        self.assertTrue(all(row["price_support_cash_receipt"] == 0 for row in unsupported))
+        self.assertAlmostEqual(supported[0]["revenue"], 180)
+        for row, base in zip(supported, unsupported, strict=True):
+            self.assertEqual(row["revenue"], base["revenue"])
+        self.assertAlmostEqual(
+            supported[0]["cash_flow_before_new_financing"]
+            - unsupported[0]["cash_flow_before_new_financing"],
+            37.5,
+        )
+        self.assertAlmostEqual(
+            supported[1]["opening_cash_and_short_term_investments"]
+            - unsupported[1]["opening_cash_and_short_term_investments"],
+            37.5,
+        )
+
+    def test_support_with_failed_borrowing_and_revolver_limits(self):
+        for ceiling, draw, shortfall in (
+            (235, 180.045653, 0),
+            (100, 100, 80.045653),
+            (0, 0, 180.045653),
+        ):
+            with self.subTest(ceiling=ceiling):
+                report = analyze_liquidity(
+                    support_available=True, benchmark_price_per_kg=90,
+                    eligible_volume_fraction=0.5, fy2030_borrowing=0,
+                    revolver_availability=ceiling,
+                )
+                last = report["annual"][-1]
+                self.assertEqual(last["new_term_borrowing"], 0)
+                self.assertAlmostEqual(last["financing_required_before_revolver"], 180.045653)
+                self.assertAlmostEqual(last["net_revolver_draw"], draw)
+                self.assertAlmostEqual(last["closing_cash_and_short_term_investments"], 25 - shortfall)
+                self.assertAlmostEqual(report["maximum_cash_floor_shortfall"], shortfall)
+                self.assertEqual(report["first_breach_year"], 2030 if shortfall else None)
 
     def test_financing_limit_and_unfunded_cash_floor(self):
         report = analyze_liquidity(fy2030_borrowing=0, revolver_availability=100)
@@ -71,6 +124,9 @@ class LiquidityTests(unittest.TestCase):
     def test_invalid_inputs(self):
         for kwargs in (
             {"ndpr_price_per_kg": -1}, {"ndpr_price_per_kg": "60"},
+            {"benchmark_price_per_kg": -1}, {"benchmark_price_per_kg": {2035: 100}},
+            {"eligible_volume_fraction": 1.01}, {"eligible_volume_fraction": -0.1},
+            {"support_available": 1},
             {"gross_margin": 14.1}, {"gross_margin": -0.1},
             {"capex": float("nan")}, {"capex": {2025: 500}},
             {"capex": {2026.0: 500}}, {"capex": {2026: None}},
